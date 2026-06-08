@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Edad Moderna - 5º Primaria</title>
+    <style>
+        /* Importamos las tipografías para la interfaz */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@600;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Fondo azul clarito limpio y homogéneo */
+            background-color: #E3F2FD; 
+            font-family: 'Quicksand', sans-serif;
+            overflow-y: auto;
+        }
+
+        /* Ventana principal con el grosor 4 de color naranja */
+        .contenedor-principal {
+            background: #FFFFFF;
+            border: 4px solid #FF8C00; /* Grosor 4 - Naranja */
+            border-radius: 25px;
+            padding: 40px;
+            width: 85%;
+            max-width: 650px;
+            text-align: center;
+            box-shadow: 0px 12px 25px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        /* Pantalla Inicial: Animación de flotación */
+        .flotar-anim {
+            animation: flotar 4s ease-in-out infinite;
+        }
+
+        /* Título grande, vistoso y relleno */
+        .titulo-moderna {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5rem;
+            color: #E67E22;
+            text-shadow: 3px 3px 0px #F39C12, 5px 5px 0px #F4D03F;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+        }
+
+        /* Subtítulo del curso y asignatura */
+        .subtitulo {
+            font-size: 1.15rem;
+            color: #2C3E50;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        /* Zona de iconos (Barcos y elementos de la Edad Moderna) */
+        .zona-iconos {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        .icono-3d {
+            font-size: 3.8rem;
+            filter: drop-shadow(3px 5px 3px rgba(0,0,0,0.2));
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .icono-3d:hover {
+            transform: scale(1.25) rotate(8deg);
+        }
+
+        /* Botón comenzar y botones generales de acción */
+        .btn-comenzar, .btn-siguiente, .btn-reiniciar {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #2ECC71 0%, #27AE60 100%);
+            color: white;
+            border: none;
+            padding: 12px 50px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0px 7px 0px #1E8449, 0px 10px 15px rgba(0,0,0,0.15);
+            transition: all 0.1s ease;
+            outline: none;
+        }
+
+        .btn-comenzar:active, .btn-siguiente:active, .btn-reiniciar:active {
+            transform: translateY(5px);
+            box-shadow: 0px 2px 0px #1E8449, 0px 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-comenzar:hover, .btn-siguiente:hover, .btn-reiniciar:hover {
+            filter: brightness(1.1);
+        }
+
+        /* --- ESTILOS EXCLUSIVOS DE LA TRIVIA --- */
+        .progreso {
+            font-size: 1rem;
+            color: #7F8C8D;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .pregunta-texto {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.6rem;
+            color: #2C3E50;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .zona-opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .btn-opcion {
+            background-color: #F8F9F9;
+            border: 2px solid #BDC3C7;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 1.05rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            color: #34495E;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .btn-opcion:hover:not(:disabled) {
+            background-color: #EBF5FB;
+            border-color: #3498DB;
+            transform: translateX(5px);
+        }
+
+        .btn-opcion.correcta {
+            background-color: #D4EFDF !important;
+            border-color: #2ECC71 !important;
+            color: #196F3D !important;
+        }
+
+        .btn-opcion.incorrecta {
+            background-color: #FADBD8 !important;
+            border-color: #E74C3C !important;
+            color: #78281F !important;
+        }
+
+        .btn-siguiente {
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            box-shadow: 0px 5px 0px #E65100;
+            display: none;
+            margin: 0 auto;
+        }
+
+        /* --- PANTALLA DE RESULTADOS FINALES --- */
+        .resultado-num {
+            font-family: 'Fredoka One', cursive;
+            font-size: 5rem;
+            color: #E67E22;
+            margin: 20px 0 10px 0;
+            text-shadow: 3px 3px 0px #F39C12;
+        }
+
+        .resultado-texto {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.2rem;
+            color: #2C3E50;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .btn-reiniciar {
+            font-size: 1.3rem;
+        }
+
+        /* Créditos de autoría al pie */
+        .creditos {
+            margin-top: 35px;
+            font-size: 0.85rem;
+            color: #7F8C8D;
+            border-top: 2px dotted #BDC3C7;
+            padding-top: 15px;
+        }
+
+        .creditos strong {
+            color: #2C3E50;
+        }
+
+        /* Animación de flotación sutil */
+        @keyframes flotar {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ventana Contenedora Única -->
+    <div class="contenedor-principal flotar-anim" id="interfaz-juego">
+        
+        <!-- PANTALLA INICIAL -->
+        <div id="pantalla-inicio">
+            <h1 class="titulo-moderna">La Edad Moderna</h1>
+            <div class="subtitulo">5º EDUCACIÓN PRIMARIA - CONOCIMIENTO DEL MEDIO</div>
+            
+            <div class="zona-iconos">
+                <span class="icono-3d" title="Navegación y Barcos">⛵</span>
+                <span class="icono-3d" title="Descubrimientos">🧭</span>
+                <span class="icono-3d" title="Edad Moderna">🏰</span>
+                <span class="icono-3d" title="Ciencia y Observación">🔭</span>
+            </div>
+            
+            <button class="btn-comenzar" id="btnComenzar">COMENZAR</button>
+            
+            <div class="creditos">
+                Elaborado por <strong>Carlos Garrido</strong> - IA Gemini 2026
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Banco de preguntas actualizado con números romanos para los monarcas
+        const bancoPreguntas = [
+            {
+                p: "1.- ¿Qué hecho marca el inicio de la Edad Moderna y en qué año fue?",
+                o: ["La llegada de Cristóbal Colón a América en 1492.", "La conquista de las Islas Canarias en 1496.", "La caída del Imperio Romano en el año 476.", "La invención de la imprenta por Gutenberg en 1450."],
+                c: 0
+            },
+            {
+                p: "2.- ¿Quiénes vivían en América cuando llegaron los españoles?",
+                o: ["Estaba deshabitada por completo.", "Distintos pueblos, destacando grandes civilizaciones como los aztecas, incas y mayas.", "Únicamente los colonos procedentes del norte de África.", "Los reinos de Flandes y comerciantes de Asia Oriental."],
+                c: 1
+            },
+            {
+                p: "3.- ¿Qué series de medidas se tomaron para tener una monarquía autoritaria?",
+                o: ["Eliminar los impuestos y permitir que la Iglesia gobernara las ciudades.", "Cerrar las rutas con América y disolver la diplomacia exterior.", "Limitar el poder de nobleza e Iglesia, organizar ejércitos permanentes, subir impuestos y desarrollar la diplomacia.", "Dar todo el control a los validos y permitir la libertad absoluta de cultos."],
+                c: 2
+            },
+            {
+                p: "4.- ¿Cómo se dividía la sociedad en la Edad Moderna?",
+                o: ["En ciudadanos libres, patricios y esclavos según su riqueza.", "Únicamente entre población nacida en España y población esclava de África.", "En estamentos privilegiados (nobleza y clero) y no privilegiados (campesinos, artesanos, comerciantes y burguesía).", "En clases altas, medias y bajas según el voto popular."],
+                c: 2
+            },
+            {
+                p: "5.- ¿Qué fue el humanismo?",
+                o: ["Una corriente medieval que prohibía los avances en la navegación astronómica.", "Una nueva manera de pensar que defendía la importancia del ser humano y la explicación del mundo mediante la razón y la experiencia.", "Una teoría que afirmaba que la Tierra era plana y el centro absoluto del universo.", "Una ley impuesta por los Reyes Católicos para expulsar a los corregidores."],
+                c: 1
+            },
+            {
+                p: "6.- ¿En qué siglo se desarrolló una nueva forma de entender la política y cuál fue?",
+                o: ["En el siglo XV con el feudalismo agrario.", "En el siglo XVII con la creación de los validos ministeriales.", "En el siglo XVIII con la Ilustración.", "En el siglo XVI con la unión de las cortes parlamentarias."],
+                c: 2
+            },
+            {
+                p: "7.- ¿Cuál era el papel de la mujer en la sociedad moderna?",
+                o: ["Gobernaban los virreinatos y dirigían los ejércitos permanentes en Europa.", "Dependían de padres o maridos; las ricas se ocupaban del hogar y las pobres trabajaban en el campo o sirvientas además del hogar.", "Tenían plena libertad para elegir pareja y lideraban las universidades científicas.", "Se dedicaban en exclusiva a la banca comercial y la apertura de fábricas reales."],
+                c: 1
+            },
+            {
+                p: "8.- ¿Quién descubrió la imprenta qué permitió?",
+                o: ["Johannes Gutenberg; permitió publicar más libros y que cada vez más personas accedieran a ellos.", "Nicolás Copérnico; permitió trazar mapas precisos de las costas americanas.", "Miguel Servet; permitió difundir el uso de la brújula y el astrolabio.", "Hernán Cortés; permitió traducir los textos de las ciudades mayas."],
+                c: 0
+            },
+            {
+                p: "9.- ¿En qué siglo se sucedieron en el trono español tres monarcas y quiénes fueron?",
+                o: ["En el siglo XVIII; fueron Felipe V, Fernando VI y Carlos III.", "En el siglo XV; fueron Isabel de Castilla, Fernando de Aragón y Carlos I.", "En el siglo XVII; fueron Felipe III, Felipe IV y Carlos II.", "En el siglo XVI; fueron Carlos I, Felipe II y Felipe III."],
+                c: 2
+            },
+            {
+                p: "10.- Indica las causas del fín del Imperio Español.",
+                o: ["La alianza pacífica con Francia y el libre comercio desde Sevilla.", "La llegada de gran cantidad de oro y el aumento masivo de la población agrícola.", "Guerras continuas, epidemias, malas cosechas, parálisis comercial, descenso de metales americanos y crisis sucesoria.", "La abdicación voluntaria de Carlos III a favor de las Academias Reales."],
+                c: 2
+            },
+            {
+                p: "11.- ¿Qué eran los validos?",
+                o: ["Personas de confianza en las que algunos monarcas del siglo XVII delegaron sus funciones de gobierno.", "Soldados de élite que formaban la tripulación armada de las carabelas.", "Gobernadores al frente de los virreinatos de Nueva España y del Perú.", "Los banqueros públicos que financiaban los créditos de los mercaderes."],
+                c: 0
+            },
+            {
+                p: "12.- ¿Qué es la ilustración?",
+                o: ["Un movimiento artístico dedicado a pintar las hazañas de la Armada Invencible.", "Una nueva forma de entender la política, ciencia y cultura en el siglo XVIII que concebía la razón como la luz del conocimiento.", "El tratado por el cual se independizaron Portugal y los Países Bajos.", "La técnica de impresión manual inventada en los monasterios de la Edad Media."],
+                c: 1
+            },
+            {
+                p: "13.- ¿En qué dos virreinatos se dividió América?",
+                o: ["El Virreinato de Castilla y el Virreinato de Aragón.", "El Virreinato de México y el Virreinato de las Islas Caribeñas.", "El Virreinato de Nueva España al norte, y el Virreinato del Perú al sur.", "El Virreinato del Amazonas y el Virreinato de Buenos Aires."],
+                c: 2
+            },
+            {
+                p: "14.- ¿Cuáles son las reformas que llevaron a cabo los Borbones?",
+                o: ["Políticas (centralización y Decretos de Nueva Planta), culturales (Reales Academias y museos) y económicas (manufacturas reales y comercio).", "Eliminación de la monarquía absoluta y establecimiento de una constitución moderna.", "Traspaso de poderes a los corregidores de los Países Bajos y expulsión de los válidos.", "Entrega de las haciendas americanas a los caciques aztecas e incas."],
+                c: 0
+            },
+            {
+                p: "15.- ¿Cuáles fueron los reyes Borbones de la Edad Moderna?",
+                o: ["Carlos I, Felipe II, Felipe III y Felipe IV.", "Felipe V, Fernando VI, Carlos III y Carlos IV.", "Los Reyes Católicos, Carlos V y Carlos II.", "Felipe III, Carlos II y Felipe VI."],
+                c: 1
+            }
+        ];
+
+        let preguntasPartida = [];
+        let indicePreguntaActual = 0;
+        let aciertos = 0;
+
+        document.getElementById('btnComenzar').addEventListener('click', function() {
+            // Sonido de transición
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+            oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); 
+            oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); 
+            
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.4);
+
+            document.getElementById('interfaz-juego').classList.remove('flotar-anim');
+
+            setTimeout(() => {
+                inicializarJuego();
+            }, 300);
+        });
+
+        function inicializarJuego() {
+            preguntasPartida = [...bancoPreguntas].sort(() => Math.random() - 0.5);
+            indicePreguntaActual = 0;
+            aciertos = 0;
+            mostrarPregunta();
+        }
+
+        // Diccionario de ayuda para que el lector de voz hable correctamente los números romanos en texto dinámico
+        function normalizarTextoParaVoz(texto) {
+            return texto
+                .replace(/\bCarlos I\b/g, "Carlos primero")
+                .replace(/\bCarlos II\b/g, "Carlos segundo")
+                .replace(/\bCarlos III\b/g, "Carlos tercero")
+                .replace(/\bCarlos IV\b/g, "Carlos cuarto")
+                .replace(/\bCarlos V\b/g, "Carlos quinto")
+                .replace(/\bFelipe II\b/g, "Felipe segundo")
+                .replace(/\bFelipe III\b/g, "Felipe tercero")
+                .replace(/\bFelipe IV\b/g, "Felipe cuarto")
+                .replace(/\bFelipe V\b/g, "Felipe quinto")
+                .replace(/\bFelipe VI\b/g, "Felipe sexto")
+                .replace(/\bFernando VI\b/g, "Fernando sexto")
+                .replace(/\b siglo XVIII\b/g, " siglo dieciocho")
+                .replace(/\b siglo XVII\b/g, " siglo diecisiete")
+                .replace(/\b siglo XVI\b/g, " siglo dieciséis")
+                .replace(/\b siglo XV\b/g, " siglo quince");
+        }
+
+        function leerTexto(texto) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                setTimeout(() => {
+                    // Traducimos los números romanos a texto fonético para que el navegador los lea bien
+                    const textoCorregido = normalizarTextoParaVoz(texto);
+                    const vozActiva = new SpeechSynthesisUtterance(textoCorregido);
+                    vozActiva.lang = 'es-ES';
+                    vozActiva.rate = 1.0; 
+                    window.speechSynthesis.speak(vozActiva);
+                }, 100);
+            }
+        }
+
+        function mostrarPregunta() {
+            const preguntaObj = preguntasPartida[indicePreguntaActual];
+            const contenedor = document.getElementById('interfaz-juego');
+            
+            let opcionesHTML = '';
+            preguntaObj.o.forEach((opcion, index) => {
+                opcionesHTML += `<button class="btn-opcion" onclick="verificarRespuesta(${index}, this)">${opcion}</button>`;
+            });
+
+            contenedor.innerHTML = `
+                <div class="progreso">Pregunta ${indicePreguntaActual + 1} de 15</div>
+                <div class="pregunta-texto">${preguntaObj.p}</div>
+                <div class="zona-opciones">${opcionesHTML}</div>
+                <button class="btn-siguiente" id="btn-sig" onclick="siguientePregunta()">SIGUIENTE ➔</button>
+                <div class="creditos">Elaborado por Carlos Garrido - IA Gemini 2026</div>
+            `;
+
+            let textoALeer = preguntaObj.p + ". . Opciones de respuesta: . ";
+            preguntaObj.o.forEach((opcion, i) => {
+                textoALeer += `Opción ${i + 1}: ${opcion}. . `;
+            });
+
+            leerTexto(textoALeer);
+        }
+
+        function verificarRespuesta(indiceSeleccionado, botonPulsado) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            const preguntaObj = preguntasPartida[indicePreguntaActual];
+            const botones = document.querySelectorAll('.btn-opcion');
+            
+            botones.forEach(btn => btn.disabled = true);
+
+            if (indiceSeleccionado === preguntaObj.c) {
+                botonPulsado.classList.add('correcta');
+                aciertos++;
+                leerTexto("¡Correcto!");
+            } else {
+                botonPulsado.classList.add('incorrecta');
+                botones[preguntaObj.c].classList.add('correcta');
+                leerTexto("Incorrecto.");
+            }
+
+            document.getElementById('btn-sig').style.display = 'block';
+        }
+
+        function siguientePregunta() {
+            indicePreguntaActual++;
+            if (indicePreguntaActual < preguntasPartida.length) {
+                mostrarPregunta();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            let notaFinal = (aciertos / 15) * 10;
+            notaFinal = Math.round(notaFinal * 10) / 10; 
+
+            let rangoTexto = "";
+            if (notaFinal < 5) {
+                rangoTexto = "INSUFICIENTE";
+            } else if (notaFinal >= 5 && notaFinal < 6) {
+                rangoTexto = "SUFICIENTE";
+            } else if (notaFinal >= 6 && notaFinal < 7) {
+                rangoTexto = "BIEN";
+            } else if (notaFinal >= 7 && notaFinal < 9) {
+                rangoTexto = "NOTABLE";
+            } else if (notaFinal >= 9 && notaFinal <= 10) {
+                rangoTexto = "SOBRESALIENTE";
+            }
+
+            const contenedor = document.getElementById('interfaz-juego');
+            contenedor.innerHTML = `
+                <div class="pregunta-texto" style="font-size:2.2rem; color:#27AE60;">¡Juego Terminado!</div>
+                <div class="progreso">Has acertado ${aciertos} de 15 preguntas</div>
+                <div class="resultado-num">${notaFinal}</div>
+                <div class="resultado-texto">${rangoTexto}</div>
+                <button class="btn-reiniciar" onclick="inicializarJuego()">VOLVER A JUGAR ↻</button>
+                <div class="creditos">Elaborado por Carlos Garrido - IA Gemini 2026</div>
+            `;
+
+            leerTexto(`¡Juego completado! Tu calificación es de ${notaFinal} puntos. Tu resultado es: ${rangoTexto}.`);
+        }
+    </script>
+</body>
+</html>
